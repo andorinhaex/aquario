@@ -1,0 +1,31 @@
+[
+ {
+  "version": "1.1.0",
+  "date": "2026-12-24",
+  "title": "Modo jogo",
+  "resumo": "Alimenta os peixes, apanha as pérolas que largam e abre a loja nível a nível. São 12 espécies que crescem e 14 estruturas, cada uma com a sua vantagem.",
+  "fotos": [
+   {
+    "agora": "modo-jogo.jpg"
+   }
+  ]
+ },
+ {
+  "version": "1.1.0",
+  "date": "2026-12-24",
+  "title": "Caderneta e objetivos do dia",
+  "resumo": "Cada espécie tem uma variante nácar e outra ouro para descobrir. Todos os dias há três objetivos com recompensa. O aquário que já tinhas continua no modo livre, em Opções.",
+  "fotos": [
+   {
+    "agora": "caderneta.jpg"
+   }
+  ]
+ },
+ {
+  "version": "1.0.0",
+  "date": "2026-12-19",
+  "title": "O aquário chega ao Castrum",
+  "resumo": "Abre numa janela ou em ecrã inteiro com F11. Os peixes e a decoração ficam guardados.",
+  "fotos": []
+ }
+]
