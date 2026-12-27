@@ -1,8 +1,8 @@
 {
- "version": "1.1.0",
- "sha256": "32e618655a43ba39e90e913b1eecf9082437bd6c1f7020377038d5d7b2616819",
- "sig": "5syEDAPPStGexrvwMOBRET3EmnQ5vl7jGux6XxQ31fiF+AeWjquSRGZY2K0j57HLHpnlK3J47E4VPNAAQyVRAw==",
- "notes": "Modo jogo: pérolas, loja, níveis, caderneta com peixes raros e objetivos do dia",
+ "version": "1.1.1",
+ "sha256": "d6b1a07727b5f129243681ded30153c1f56c565ff83b880625a8c5b740d32f2c",
+ "sig": "kvmKaeT0IhtlloUDHEUT6MU7RaOpbyfP/YiE/m0JHlqs9lcOGFVpxeQX+p9X7CD5JsXGOgzpma+LCJhs1693Aw==",
+ "notes": "Correções: ecrã parado depois de suspender, pérolas perdidas ao fechar e menu que tapava estruturas",
  "minShell": "1.0.0",
- "size": 130307
+ "size": 133672
 }
