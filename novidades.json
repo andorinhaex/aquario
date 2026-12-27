@@ -1,5 +1,12 @@
 [
  {
+  "version": "1.1.1",
+  "date": "2026-12-27",
+  "title": "Correções",
+  "resumo": "O aquário já não fica parado depois de o computador suspender, e as pérolas que os peixes iam largar ficam guardadas quando fechas. O menu passa para o outro lado, para chegares às estruturas que ele tapava.",
+  "fotos": []
+ },
+ {
   "version": "1.1.0",
   "date": "2026-12-24",
   "title": "Modo jogo",

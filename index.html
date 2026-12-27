@@ -49,7 +49,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #ponto{position:absolute;top:8px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--coral)}
 #abas button[aria-selected=true]{color:#fff;font-weight:700;border-color:var(--coral)}
 #cab{display:flex;align-items:center;gap:12px;padding:8px 6px 2px 14px;flex:none}
-#cab>b{flex:1}#fechar{font-size:22px;width:44px;height:44px;flex:none}
+#cab>b{flex:1}#fechar,#lado{font-size:22px;width:44px;height:44px;flex:none;display:grid;place-items:center}#lado{margin-right:-12px}
+.esq #menu,.esq #abrir{right:auto;left:14px}@media(max-width:800px){.esq #menu,.esq #abrir{right:14px;left:auto}.esq #menu{top:auto;bottom:14px}.aberto.esq #dica{bottom:auto;top:66px}}
+button *{pointer-events:none}
 #topo{flex:1;display:flex;align-items:center;gap:14px}
 #topo>div{flex:1}#topo small{display:flex;justify-content:space-between;font-size:13px;color:#cfe9e5}#topo small b{font-size:15px;color:#fff}
 .med{height:7px;border-radius:9px;background:rgba(255,255,255,.17);overflow:hidden;margin-top:4px}.med i{display:block;height:100%;border-radius:9px;background:#7fe0c4;transition:width .4s}
@@ -72,7 +74,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .obj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,255,255,.09)}.obj b{font-size:15px;line-height:1.25;grid-column:1}.obj .med{grid-column:1}.obj small{font-size:13px;color:#b9dcd7;grid-column:1}.obj .preco{grid-column:2;grid-row:1/4}
 #copia{border-top:1px solid rgba(255,255,255,.12);margin-top:8px;padding-top:12px}
 #codigo{width:100%;height:58px;border-radius:10px;border:1px solid #3d7f82;background:#062b31;color:#fff;font-size:16px;padding:8px;font-family:inherit;resize:none;user-select:text;-webkit-user-select:text}
-@media(min-width:801px){.aberto #dica{left:calc((100% - 380px)/2);max-width:min(560px,calc(100% - 420px))}}
+@media(min-width:801px){.aberto #dica{left:calc((100% - 380px)/2);max-width:min(560px,calc(100% - 420px))}.aberto.esq #dica{left:calc(50% + 190px)}}
 #recomecar{width:100%;min-height:44px;border-radius:11px;background:#14555b;font-size:14px;margin-top:8px}
 .aba{overflow-y:auto;padding:10px 14px;flex:1;scrollbar-width:thin;scrollbar-color:#4d8a8a transparent}
 .aba p{margin:0 0 8px;font-size:14px;color:#cfe9e5}
@@ -95,12 +97,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #ferr button{min-height:44px;padding:0 12px;font-size:14px;font-weight:600}#ferr button:hover{background:#1d6d72}
 @media(max-width:480px){#icones{top:auto;bottom:60px}#menu{max-height:62%}}
 </style>
-<div id="dica">Duplo clique na água para dar comida</div>
+<div id="dica" role="status">Duplo clique na água para dar comida</div>
 <div id="sel" hidden></div>
 <div id="ferr" hidden><button id="f-rodar">Rodar</button><button id="f-menor">Menor</button><button id="f-maior">Maior</button><button id="f-tirar">Tirar</button></div>
 <button id="abrir"><span id="hudab" hidden></span><span id="abre-t">Menu</span></button>
 <div id="menu" hidden>
-  <div id="cab"><div id="topo" hidden><div><small><b id="niv"></b><span id="xpt"></span></small><div class="med"><i id="barxp"></i></div></div><span class="saldo"><i class="per"></i><span id="hper"></span></span></div><b data-m="livre">Modo livre</b><button id="fechar" aria-label="Fechar menu">×</button></div>
+  <div id="cab"><div id="topo" hidden><div><small><b id="niv"></b><span id="xpt"></span></small><div class="med"><i id="barxp"></i></div></div><span class="saldo"><i class="per"></i><span id="hper"></span></span></div><b data-m="livre">Modo livre</b><button id="lado" aria-label="Passar o menu para o outro lado" title="Passar o menu para o outro lado"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13M12.500 3.500L16 7l-3.500 3.500M17 13H4M7.500 9.500L4 13l3.500 3.500"/></svg></button><button id="fechar" aria-label="Fechar menu">×</button></div>
   <div id="abas" role="tablist"><button role="tab" data-a="peixes" data-m="livre">Peixes</button><button role="tab" data-a="decorar" data-m="livre">Decoração</button><button role="tab" data-a="loja" data-m="jogo">Loja</button><button role="tab" data-a="meus" data-m="jogo">Aquário</button><button role="tab" data-a="cad" data-m="jogo">Caderneta</button><button role="tab" data-a="obj" data-m="jogo">Objetivos<i id="ponto" hidden></i></button><button role="tab" data-a="opcoes">Opções</button></div>
   <div class="aba" id="a-loja" hidden></div><div class="aba" id="a-meus" hidden></div><div class="aba" id="a-cad" hidden></div><div class="aba" id="a-obj" hidden></div>
   <div class="aba" id="a-peixes"><p id="resumo"></p><div id="tipos"></div></div>
@@ -118,8 +120,8 @@ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=(a,b)=>a+random()*(b-a), lim=(v,a,b)=>max(a,min(b,v));
 const dAng=(a,b)=>{let d=(b-a)%TAU;return d>PI?d-TAU:d<-PI?d+TAU:d};
 let guardado={};try{guardado=JSON.parse(localStorage.getItem('aquario'))||{}}catch{}
-let W,H,U,D, noite=guardado.noite?1:0, noiteAlvo=noite, apet=guardado.apet??1;
-const guardar=()=>{try{localStorage.setItem('aquario',JSON.stringify({noite:noiteAlvo,apet,modo,tipos,decor:modo==='livre'?decor:livreDecor}))}catch{}};
+let W,H,U,D, noite=guardado.noite?1:0, noiteAlvo=noite, apet=[0,1,2].includes(guardado.apet)?guardado.apet:1,esq=!!guardado.esq;
+const guardar=()=>{try{localStorage.setItem('aquario',JSON.stringify({noite:noiteAlvo,apet,esq,modo,tipos,decor:modo==='livre'?decor:livreDecor}))}catch{}};
 const MAXP=24,MAXD=45;
 
 const tela=$('agua'), base=document.createElement('canvas'), fundo=document.createElement('canvas'), camada=document.createElement('canvas');
@@ -215,19 +217,21 @@ const ITENS={
   const q=g.createRadialGradient(0,28,3,0,20,62);q.addColorStop(0,'#e39b90');q.addColorStop(.5,'#fbd9c9');q.addColorStop(.75,'#f0aa9c');q.addColorStop(1,'#fff1e6');g.fillStyle=q;g.fill();g.strokeStyle='rgba(165,80,75,.5)';g.lineWidth=1.6;g.beginPath();for(let i=0;i<=n;i++){const b=PI*1.06+i*(PI*.88)/n;g.moveTo(0,28);g.lineTo(cos(b)*36,sin(b)*36+4)}g.stroke()}},
 };
 const PADRAO=()=>[['pedras',.03,.6,1],['pedras',.97,.8,1.15],['pedras',.6,.02,.95],['pedras',.24,1,.85],['pedras',.02,.06,.8],['planta',.10,.74,1.05],['erva',.015,.4,.95],['planta',.9,.95,1.15],['erva',.985,.58,1],['erva',.71,.045,1.05],['planta',.48,-.01,.8],['erva',.36,1,1.1],['planta',.12,.02,.85],['bau',.8,.74,.95],['estrela',.31,.2,.85]].map(([k,x,y,e],i)=>({k,x,y,e,r:k==='bau'?-.25:0,s:i*97+11}));
-let decor=Array.isArray(guardado.decor)?guardado.decor.filter(i=>ITENS[i.k]):PADRAO(),plantas=[],flut=[],sujo=true,sel=null,pilha=[];
+const num=(v,a,b,d)=>Number.isFinite(+v)?lim(+v,a,b):d;
+const lerDecor=l=>(Array.isArray(l)?l:[]).filter(i=>i&&Object.hasOwn(ITENS,i.k)).slice(0,MAXD).map(i=>({k:i.k,x:num(i.x,0,1,.5),y:num(i.y,0,1,.5),e:num(i.e,.4,2.2,1),r:num(i.r,-7,7,0),s:num(i.s,0,99999,5)|0}));
+let decor=Array.isArray(guardado.decor)?lerDecor(guardado.decor):PADRAO(),plantas=[],flut=[],sujo=true,sel=null,pilha=[];
 const cache=new Map();
 function folhas(it,x,y){const v=ITENS[it.k].v,rd=semente(it.s*31+7),f=[],e=it.e*U;for(let i=0;i<v.n;i++)f.push({a:it.r+i/v.n*TAU+rd()*.35,l:ITENS[it.k].r*(.68+rd()*.42)*e,w:v.w*(.8+rd()*.5)*e,f:rd()*TAU,h:rd(),b:(rd()-.5)*.7});return{x,y,v,f}}
 function imagem(it){
   const ch=[it.k,it.e,it.r,it.s].join();let m=cache.get(ch);
-  if(!m){if(cache.size>90)cache.clear();const I=ITENS[it.k],k=it.e*U*D,t=Math.ceil(I.r*2.9*k);m=document.createElement('canvas');m.width=m.height=t;const g=m.getContext('2d');g.translate(t/2,t/2);g.rotate(it.r);g.scale(k,k);I.f(g,semente(it.s*53+5));cache.set(ch,m)}
+  if(!m){if(cache.size>50)cache.clear();const I=ITENS[it.k],k=it.e*U*D,t=Math.ceil(I.r*2.9*k);m=document.createElement('canvas');m.width=m.height=t;const g=m.getContext('2d');g.translate(t/2,t/2);g.rotate(it.r);g.scale(k,k);I.f(g,semente(it.s*53+5));cache.set(ch,m)}
   return m;
 }
 function montar(){
   sujo=false;plantas=[];flut=[];const g=fundo.getContext('2d');g.setTransform(1,0,0,1,0,0);g.shadowColor='transparent';g.drawImage(base,0,0);
   g.shadowColor='rgba(55,36,18,.5)';g.shadowBlur=9*U*D;g.shadowOffsetX=7*U*D;g.shadowOffsetY=10*U*D;
   for(const it of decor){const I=ITENS[it.k],x=it.x*W,y=it.y*H;if(I.v)plantas.push(folhas(it,x,y));else{const m=imagem(it);if(I.topo)flut.push({m,x,y,f:it.s});else g.drawImage(m,x*D-m.width/2,y*D-m.height/2)}}
-  if(gl)enviar(0,fundo);
+  if(gl&&!semGL)enviar(0,fundo);
 }
 /* ---------- Folhas de árvore que passam a flutuar ---------- */
 let folhasAgua=[],proxFolha=7;
@@ -309,7 +313,7 @@ const APET=[['em 10 min',600],['em 4 min',240],['em 1 min',60]];
 // inf = peixe do modo jogo: s fixa o desenho das manchas, t é o crescimento (0 a 1)
 function medidas(p){p.L=104*U*p.q.e*p.tam*(p.inf?.5+.5*p.inf.t:1);p.e=p.L/(N-1);p.g=p.L*.135*(p.q.gordo||1)}
 function novoPeixe(k,inf){
-  const rd=inf?semente(inf.s*97+13):random,r=(a,b)=>a+rd()*(b-a),q=inf?raca(k,inf.v):RACAS[k],a=R(0,TAU),x=R(.2,.8)*W,y=R(.2,.8)*H,fome=inf?inf.fome:R(.1,1),p={k,q,inf,tam:r(.92,1.08),a,v:30*U,f:R(0,9),rumo:a,troca:0,atraso:0,boca:0,vb:R(.8,1.2),fome,quer:fome>.55,j:[],m:[]};medidas(p);
+  const rd=inf?semente(inf.s*97+13):random,r=(a,b)=>a+rd()*(b-a),q=inf?raca(k,inf.v):RACAS[k],a=R(0,TAU),x=R(.2,.8)*W,y=R(.2,.8)*H,fome=inf?inf.fome:R(.1,1),p={k,q,inf,tam:r(.92,1.08),a,v:30*U,f:R(0,9),rumo:a,troca:0,atraso:0,boca:0,vb:R(.8,1.2),fome,quer:fome>.55,bocados:inf?.b||0,larga:inf?.l||0,espera:R(3,9),j:[],m:[]};medidas(p);
   for(let k=0;k<N;k++)p.j.push({x:x-cos(a)*p.e*k,y:y-sin(a)*p.e*k});
   for(let k=0;k<q.q;k++)p.m.push({t:lim((k+r(.1,.9))/q.q,.04,.93),s:r(-.75,.75),r:r(.5,1.05),k:r(.8,1.7),c:q.m[k%q.m.length]});
   return p;
@@ -455,7 +459,7 @@ vec3 cor=mix(dia,no,N)*(1.-p.a)+mix(pd,pn,N);
 vec2 w=px/S-.5;cor*=1.-dot(w,w)*.55;cor+=br*vec3(.55,.62,.6)*mix(.75,.35,N);
 float cl=smoothstep(.8,1.,sin(q.x*.006+q.y*.009+T*.12+sin(q.x*.011-T*.2)*1.2));cor+=cl*.035*(1.-N*.5);
 gl_FragColor=vec4(cor,1.);}`;
-if(gl){
+function ligarGL(){
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(pr,o)};
   pr=gl.createProgram();sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');sh(gl.FRAGMENT_SHADER,FS);gl.linkProgram(pr);gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -465,23 +469,29 @@ if(gl){
   for(let i=0;i<2;i++){tx[i]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tx[i]);for(const[k,w]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w)}
   gl.uniform1i(un.F,0);gl.uniform1i(un.P,1);
 }
+let semGL=false;
+if(gl){ligarGL();
+  // a placa gráfica pode reiniciar (suspensão, controladores): volta a montar tudo
+  tela.addEventListener('webglcontextlost',e=>{e.preventDefault();semGL=true});
+  tela.addEventListener('webglcontextrestored',()=>{ligarGL();gl.viewport(0,0,tela.width,tela.height);semGL=false;sujo=true})}
 const enviar=(i,cv)=>{gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv)};
 const vo=new Float32Array(48), c2=gl?null:tela.getContext('2d');
 function compor(T){
   if(!gl){c2.drawImage(fundo,0,0);c2.fillStyle=`rgba(0,90,100,.35)`;c2.fillRect(0,0,tela.width,tela.height);c2.drawImage(camada,0,0);if(noite>.01){c2.fillStyle=`rgba(0,15,40,${noite*.65})`;c2.fillRect(0,0,tela.width,tela.height)}return}
+  if(semGL)return;
   enviar(1,camada);vo.fill(0);ondas.forEach((o,i)=>vo.set([o.x/U,o.y/U,o.t,o.f],i*4));
-  gl.uniform4fv(un.O,vo);gl.uniform2f(un.S,tela.width,tela.height);gl.uniform1f(un.T,calmo?3:T%3600);gl.uniform1f(un.N,noite);gl.uniform1f(un.U,U*D);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.uniform4fv(un.O,vo);gl.uniform2f(un.S,tela.width,tela.height);gl.uniform1f(un.T,calmo?3:T%(TAU*100));gl.uniform1f(un.N,noite);gl.uniform1f(un.U,U*D);gl.drawArrays(gl.TRIANGLES,0,3);
 }
 
 /* ---------- Ciclo ---------- */
 function medir(){
-  const w=innerWidth,h=innerHeight;if(!w||!h)return;
+  let w=innerWidth,h=innerHeight;if(!w||!h){if(W)return;w=1280;h=720}
   const ax=W?w/W:1,ay=H?h/H:1,u0=U;W=w;H=h;U=lim(sqrt(W*H)/950,.55,2.2);
   D=min(devicePixelRatio||1,sqrt(3.2e6/(W*H)));D=max(D,.5);
   tela.width=Math.round(W*D);tela.height=Math.round(H*D);cache.clear();fazerFundo();sujo=true;
   if(gl)gl.viewport(0,0,tela.width,tela.height);
   for(const p of peixes){const k=U/u0;p.L*=k;p.e*=k;p.g*=k;for(const j of p.j){j.x*=ax;j.y*=ay}}
-  for(const f of [...comida,...folhasAgua]){f.x*=ax;f.y*=ay}
+  for(const f of [...comida,...folhasAgua,...bolhas,...ondas]){f.x*=ax;f.y*=ay}
 }
 const ordenar=()=>peixes.sort((a,b)=>(b.q.arraia||0)-(a.q.arraia||0));
 let efFome=1;
@@ -495,6 +505,7 @@ function acertar(){
 function resumir(){const n=peixes.length,f=peixes.filter(p=>p.quer).length;$('resumo').textContent=n?`${n} ${n>1?'peixes':'peixe'} no aquário, ${f} com fome`:'O aquário está vazio'}
 let ant=0,tempo=0;
 function quadro(t){
+  requestAnimationFrame(quadro);if(t-ant<10&&t>ant)return; // em ecrãs de 120 Hz ou mais não precisa de desenhar tudo
   const dt=min(.05,(t-ant)/1000||0);ant=t;tempo+=dt;
   noite+=(noiteAlvo-noite)*min(1,dt*2);
   for(const o of ondas)o.t+=dt;ondas=ondas.filter(o=>o.t<4);
@@ -507,7 +518,6 @@ function quadro(t){
   for(const f of flut){const x=f.x+sin(tempo*.35+f.f)*4*U,y=f.y+cos(tempo*.28+f.f)*4*U,w=f.m.width/D;c.drawImage(f.m,x-w/2,y-w/2,w,w)}
   desenharFolhas(dt,tempo);if(emJogo())desenharJogo(dt,tempo);
   compor(tempo);
-  requestAnimationFrame(quadro);
 }
 let ux=0,uy=0,ut=-1e9,sossego;
 tela.addEventListener('pointerdown',e=>{
@@ -531,10 +541,10 @@ function apanhar(x,y){let m=null;for(const it of decor)if(hypot(it.x*W-x,it.y*H-
 function escolher(it){
   sel=it;$('sel').hidden=$('ferr').hidden=!it;if(!it)return;
   const r=raio(it)*1.05,x=it.x*W,y=it.y*H,s=$('sel').style;s.left=x-r+'px';s.top=y-r+'px';s.width=s.height=2*r+'px';
-  const f=$('ferr'),w=f.offsetWidth;f.style.left=lim(x-w/2,8,W-w-8)+'px';f.style.top=(y+r+54>H-50?max(8,min(y-r-52,H-104)):max(8,y+r+8))+'px';
+  const f=$('ferr'),w=f.offsetWidth;const[a,b]=livreX();f.style.left=lim(x-w/2,a+8,b-w-8)+'px';f.style.top=(y+r+54>H-50?max(8,min(y-r-52,H-104)):max(8,y+r+8))+'px';
 }
 const marcar=j=>{pilha.push(j||foto());if(pilha.length>40)pilha.shift()};
-const mudou=()=>{sujo=true;guardar();$('anular').disabled=!pilha.length;$('anular').style.opacity=pilha.length?1:.45;if(emJogo()){porGuardar=true;atualizar()}};
+const mudou=()=>{sujo=true;guardar();$('anular').disabled=!pilha.length;$('anular').style.opacity=pilha.length?1:.45;if(emJogo()){porGuardar=true;if(J.bau>=1&&!decor.some(i=>i.k==='bau')){const g=J.bau|0;J.bau=0;J.per+=g;aviso(`O baú tinha ${g} ${g>1?'pérolas':'pérola'}, já são tuas`)}atualizar()}};
 const mexer=f=>{if(!sel)return;marcar();f(sel);mudou();escolher(sel)};
 tela.addEventListener('pointermove',e=>{
   if(!arr)return;if(!arr.ja){if(hypot(e.clientX-arr.x,e.clientY-arr.y)<4)return;arr.ja=1;marcar(arr.antes);decor.splice(decor.indexOf(arr.it),1);decor.push(arr.it)}
@@ -544,9 +554,10 @@ $('f-rodar').onclick=()=>mexer(i=>i.r=(i.r+PI/8)%TAU);
 $('f-menor').onclick=()=>mexer(i=>i.e=max(.4,i.e*.87));
 $('f-maior').onclick=()=>mexer(i=>i.e=min(2.2,i.e*1.15));
 const guardarItem=k=>{if(emJogo())J.inv[k]=(J.inv[k]||0)+1};
-const tirar=()=>{if(!sel)return;marcar();guardarItem(sel.k);decor.splice(decor.indexOf(sel),1);escolher(null);mudou();abrirAba()};
+const tirar=()=>{const i=decor.indexOf(sel);arr=null;if(i<0)return escolher(null);marcar();guardarItem(sel.k);decor.splice(i,1);escolher(null);mudou();abrirAba()};
 $('f-tirar').onclick=tirar;
-addEventListener('keydown',e=>{if(!sel||!aDecorar())return;if(e.key==='Delete')tirar();if(e.key==='Escape')escolher(null)});
+addEventListener('keydown',e=>{if(!sel||!aDecorar())return;if(e.key==='Delete')tirar();});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;if(sel)escolher(null);else if(!$('menu').hidden)menu(false)});
 $('anular').onclick=()=>{if(!pilha.length)return;const[d,i]=JSON.parse(pilha.pop());decor=d;if(emJogo())J.inv=i;escolher(null);mudou();abrirAba()};
 $('limpar').onclick=()=>{marcar();for(const i of decor)guardarItem(i.k);decor=[];escolher(null);mudou();abrirAba()};
 $('repor').onclick=()=>{marcar();decor=PADRAO();escolher(null);mudou()};
@@ -554,8 +565,10 @@ function por(k){
   if(decor.length>=MAXD)return aviso('O aquário já está cheio de itens');
   marcar();colocar(k);mudou();
 }
+// parte da água que o menu não tapa
+const livreX=()=>$('menu').hidden||W<=800?[0,W]:esq?[390,W]:[0,W-390];
 function colocar(k){
-  const livre=W>800?W-390:W;let x,y,n=0;do{x=R(.2,.8)*livre/W;y=R(.25,.7)}while(n++<40&&decor.some(i=>hypot((i.x-x)*W,(i.y-y)*H)<(raio(i)+ITENS[k].r*U)*.8));
+  const [x0,x1]=livreX();let x,y,n=0;do{x=(x0+R(.2,.8)*(x1-x0))/W;y=R(.25,.7)}while(n++<40&&decor.some(i=>hypot((i.x-x)*W,(i.y-y)*H)<(raio(i)+ITENS[k].r*U)*.8));
   const it={k,x,y,e:1,r:0,s:random()*9999|0};decor.push(it);escolher(it);
 }
 
@@ -576,6 +589,7 @@ function fazerMenu(){
 function verAba(a){aba=a;for(const b of document.querySelectorAll('#abas [data-a]')){const s=b.dataset.a===a;b.setAttribute('aria-selected',s);$('a-'+b.dataset.a).hidden=!s}escolher(null);abrirAba()}
 for(const b of document.querySelectorAll('#abas [data-a]'))b.onclick=()=>verAba(b.dataset.a);
 const menu=v=>{$('menu').hidden=!v;$('abrir').hidden=v;document.body.classList.toggle('aberto',v);escolher(null);if(v)abrirAba()};
+const porLado=()=>document.body.classList.toggle('esq',esq);porLado();$('lado').onclick=()=>{esq=!esq;porLado();guardar();escolher(sel)};
 $('abrir').onclick=()=>menu(true);$('fechar').onclick=()=>menu(false);
 const luz=()=>{$('luzv').textContent=noiteAlvo?'Noite':'Dia';$('apv').textContent=APET[apet][0]};
 $('luz').onclick=()=>{noiteAlvo=noiteAlvo?0:1;luz();guardar()};
@@ -604,17 +618,17 @@ const OBJ={
  com2:[()=>1,()=>'Compra um peixe ou uma estrutura']};
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const precisa=n=>Math.round(24*n**1.55);
-const CHAVE='aquario-jogo';let novoId=1;
+const CHAVE='aquario-jogo';
 const novoJogo=()=>({v:1,per:10,xp:0,niv:1,bau:0,tot:0,fol:0,chao:[],inv:{},livro:{},dicas:{},obj:null,visto:Date.now(),
   peixes:[['dourado',.55],['dourado',.3],['cometa',.45]].map(([k,t],i)=>({k,v:0,t,fome:.8+i*.05,s:i*37+5})),
   decor:PADRAO().filter((_,i)=>[0,1,3,5,6,8].includes(i))});
 // aceita só o que faz sentido, para um código estragado não partir o jogo
 function lerJogo(o){
-  const n=(v,a,b,d)=>Number.isFinite(+v)?lim(+v,a,b):d,tem=Object.hasOwn;if(!o||typeof o!=='object'||!Array.isArray(o.peixes))return null;
+  const n=num,tem=Object.hasOwn;if(!o||typeof o!=='object'||!Array.isArray(o.peixes))return null;
   const j=novoJogo();j.per=n(o.per,0,1e9,0)|0;j.niv=n(o.niv,1,99,1)|0;j.xp=n(o.xp,0,1e7,0);j.bau=n(o.bau,0,1e6,0);j.tot=n(o.tot,0,1e7,0)|0;j.fol=n(o.fol,0,1e7,0)|0;j.visto=n(o.visto,0,Date.now(),Date.now());
-  j.peixes=o.peixes.filter(p=>p&&tem(RACAS,p.k)).slice(0,MAXP).map(p=>({k:p.k,v:n(p.v,0,2,0)|0,t:n(p.t,0,1,1),fome:n(p.fome,0,1,.6),s:n(p.s,1,99999,7)|0}));
+  j.peixes=o.peixes.filter(p=>p&&tem(RACAS,p.k)).slice(0,MAXP).map(p=>({k:p.k,v:n(p.v,0,2,0)|0,t:n(p.t,0,1,1),fome:n(p.fome,0,1,.6),s:n(p.s,1,99999,7)|0,b:n(p.b,0,1,0)|0,l:n(p.l,0,9,0)|0}));
   if(!j.peixes.length)j.peixes=novoJogo().peixes;
-  j.decor=(Array.isArray(o.decor)?o.decor:[]).filter(i=>i&&tem(ITENS,i.k)).slice(0,MAXD).map(i=>({k:i.k,x:n(i.x,0,1,.5),y:n(i.y,0,1,.5),e:n(i.e,.4,2.2,1),r:n(i.r,-7,7,0),s:n(i.s,0,99999,5)|0}));
+  j.decor=lerDecor(o.decor);
   for(const k in ITENS){const q=n(o.inv?.[k],0,99,0)|0;if(q)j.inv[k]=q}
   for(const k in RACAS){const q=n(o.livro?.[k],0,7,0)|0;if(q)j.livro[k]=q}
   for(const p of j.peixes)j.livro[p.k]|=1<<p.v;
@@ -627,9 +641,11 @@ let J=null;try{J=lerJogo(JSON.parse(localStorage.getItem(CHAVE)))}catch{}
 const estreia=!J;J=J||novoJogo();for(const p of J.peixes)J.livro[p.k]|=1<<p.v;
 let modo=guardado.modo==='livre'?'livre':'jogo',livreDecor=decor,ultQuadro=Date.now(),porGuardar=false,seg='pei',textos=[],semEspaco=false;
 const emJogo=()=>modo==='jogo';
+let velho=false;
 function gravarJogo(){
-  if(emJogo()){J.decor=decor;J.visto=ultQuadro;for(const p of peixes)if(p.inf)p.inf.fome=p.fome}
-  try{localStorage.setItem(CHAVE,JSON.stringify(J));semEspaco=false}catch{semEspaco=true}porGuardar=false}
+  if(velho)return;
+  if(emJogo()){J.decor=decor;J.visto=ultQuadro;for(const p of peixes)if(p.inf){p.inf.fome=p.fome;p.inf.b=p.bocados;p.inf.l=p.larga}}
+  try{localStorage.setItem(CHAVE,JSON.stringify(J));semEspaco=false}catch{if(!semEspaco)aviso('Não consigo guardar o jogo aqui. Em Opções, copia o código para não o perderes.',7000);semEspaco=true}porGuardar=false}
 const ef=t=>{let s=0;const l=emJogo()?decor:J.decor;for(const k in LOJAI)if(LOJAI[k][2]===t)s+=min(3,l.filter(i=>i.k===k).length)*LOJAI[k][3];return s};
 const lugares=()=>min(MAXP,5+J.niv+ef('lug'));
 const VMULT=[1,2,3];
@@ -642,11 +658,12 @@ const milhar=n=>Math.floor(n).toLocaleString('pt-PT');
 function objetivos(){
   if(J.obj?.dia===hoje())return;
   // os que ficaram feitos e por receber entram na mesma
-  if(J.obj)for(const o of J.obj.l)if(!o.ok&&o.p>=o.n){J.per+=o.per;darXp(o.xp)}
+  const feitos=(J.obj?.l||[]).filter(o=>!o.ok&&o.p>=o.n);J.obj=null;let ganho=0,exp=0;const bon=1+ef('obj');for(const o of feitos){ganho+=Math.round(o.per*bon);exp+=o.xp*bon}
   const l=Object.keys(OBJ);for(let i=l.length-1;i;i--){const a=random()*(i+1)|0;[l[i],l[a]]=[l[a],l[i]]}
   // nunca dois objetivos de compras no mesmo dia
   const e=l.filter(k=>k!=='gas'||l.indexOf('com2')>l.indexOf('gas')).filter((k,_,a)=>k!=='com2'||!a.includes('gas')).slice(0,3);
   J.obj={dia:hoje(),l:e.map(k=>({k,n:OBJ[k][0](min(12,J.niv)),p:0,ok:0,per:12+8*min(12,J.niv),xp:8+5*J.niv}))};porGuardar=true;
+  if(ganho){J.per+=ganho;aviso(`Recebeste ${ganho} pérolas dos objetivos que tinhas feito`,4500);darXp(exp)}
 }
 function conta(k,n=1){for(const o of J.obj?.l||[])if(o.k===k&&!o.ok&&o.p<o.n){o.p=min(o.n,o.p+n);if(o.p>=o.n)aviso('Objetivo feito: tens uma recompensa para receber')}porGuardar=true}
 function receber(o){if(o.ok||o.p<o.n)return;o.ok=1;const m=1+ef('obj');J.per+=Math.round(o.per*m);darXp(o.xp*m);mudouJogo()}
@@ -663,7 +680,7 @@ function darXp(n){
 function comeu(p){
   const i=p.inf,antes=i.t;i.t=min(1,i.t+.04*(1+ef('cresce')));
   if(antes<1){medidas(p);if(i.t>=1){aviso(`${nomeDe(i.k,i.v)}: já é adulto`);darXp(10)}}
-  darXp(1);conta('com');p.bocados=(p.bocados||0)+1;if(p.bocados>=2){p.bocados=0;p.larga=(p.larga||0)+1;p.espera=p.espera>0?p.espera:R(5,13)}
+  darXp(1);conta('com');p.bocados++;if(p.bocados>=2){p.bocados=0;p.larga++;if(!(p.larga>1&&p.espera>0))p.espera=R(5,13)}
   if(p.fome<.12)conta('ali');atualizar();
 }
 function largar1(p,dt){
@@ -695,7 +712,7 @@ function passouTempo(s){
   if(!(s>0))return;const f=s*.55/240*(1+ef('fome'));for(const i of J.peixes)i.fome=min(1,i.fome+f);
   const n=min(3,decor.filter(i=>i.k==='bau').length);if(!n)return;
   const cap=n*(50+15*J.niv),taxa=J.peixes.reduce((a,i)=>a+valorDe(i),0)*1.5/3600,a=J.bau;J.bau=max(a,min(cap,a+taxa*s));
-  if(s>300&&J.bau-a>=1)aviso(`O baú juntou ${milhar(J.bau)} pérolas. Clica nele para as receberes.`,6000);
+  if(s>300&&J.bau-a>=1)aviso((J.bau|0)>1?`O baú juntou ${milhar(J.bau)} pérolas. Clica nele para as receberes.`:'O baú juntou uma pérola. Clica nele para a receberes.',6000);
 }
 /* comprar, vender, guardar */
 function comprarPeixe(k){
@@ -707,7 +724,7 @@ function comprarPeixe(k){
 }
 function venderPeixe(i){
   if(J.peixes.length<2)return;J.per+=vendaDe(i);J.peixes.splice(J.peixes.indexOf(i),1);
-  const a=peixes.findIndex(p=>p.inf===i);if(a>=0){if(peixes[a].alvo)peixes[a].alvo.dono=null;peixes.splice(a,1)}mudouJogo();
+  const a=peixes.findIndex(p=>p.inf===i);if(a>=0){J.per+=peixes[a].larga*valorDe(i);if(peixes[a].alvo)peixes[a].alvo.dono=null;peixes.splice(a,1)}mudouJogo();
 }
 function comprarItem(k){
   const[nv,pr]=LOJAI[k];if(J.niv<nv||J.per<pr)return;J.per-=pr;
@@ -733,19 +750,20 @@ function desenharJogo(dt,T){
 /* ---------- Ecrãs do jogo ---------- */
 let vivos=[];const minis=new Map();
 const PER='<i class="per"></i>';
+const html=(e,h)=>{if(e.h!==h)e.innerHTML=e.h=h};
 const el=(t,cl,h)=>{const e=document.createElement(t);if(cl)e.className=cl;if(h!=null)e.innerHTML=h;return e};
 function mini(k,v,escuro){
   const ch=[k,v,escuro].join();if(!minis.has(ch)){const m=RACAS[k]?miniPeixe(k,v):miniItem(k);if(escuro){const g=m.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#0d3a40';g.fillRect(0,0,m.width,m.height)}minis.set(ch,m)}
   const o=minis.get(ch),m=document.createElement('canvas');m.width=o.width;m.height=o.height;m.getContext('2d').drawImage(o,0,0);return m;
 }
-function confirmar(b,txt,f){let t=0;b.innerHTML=txt();b.onclick=()=>{if(t){clearTimeout(t);t=0;f();return}b.textContent='Certeza?';b.classList.add('cert');t=setTimeout(()=>{t=0;b.classList.remove('cert');b.innerHTML=txt()},3000)};return()=>{if(!t)b.innerHTML=txt()}}
+function confirmar(b,txt,f){let t=0;html(b,txt());b.onclick=()=>{if(t){clearTimeout(t);t=0;f();return}html(b,'Certeza?');b.classList.add('cert');t=setTimeout(()=>{t=0;b.classList.remove('cert');html(b,txt())},3000)};return()=>{if(!t)html(b,txt())}}
 function linha(img,nome,sub){const l=el('div','lin'),d=el('div','tx');d.append(el('b','',nome));const s=el('small','',sub);d.append(s);l.append(img,d);return[l,d,s]}
 function segmentos(cx){const s=el('div','seg');for(const[a,n]of[['pei','Peixes'],['est','Estruturas']]){const b=el('button','',n);b.setAttribute('aria-pressed',seg===a);b.onclick=()=>{seg=a;escolher(null);abrirAba()};s.append(b)}cx.append(s)}
 function abrirAba(){
   vivos=[];if(!emJogo()||!['loja','meus','cad','obj'].includes(aba))return atualizar();
-  const cx=$('a-'+aba),rol=cx.scrollTop;cx.textContent='';
+  const cx=$('a-'+aba),rol=cx.scrollTop,foco=[...cx.querySelectorAll('button')].indexOf(document.activeElement);cx.textContent='';
   if(aba==='loja'){segmentos(cx);const pei=seg==='pei',L=pei?LOJAP:LOJAI,p=el('p');cx.append(p);
-    vivos.push(()=>p.textContent=pei?`Tens ${J.peixes.length} peixes em ${lugares()} lugares. Às vezes sai um peixe raro.`:'As vantagens somam-se, até 3 estruturas iguais. Só contam as que estão na água.');
+    vivos.push(()=>p.textContent=pei?`Tens ${J.peixes.length} ${J.peixes.length>1?'peixes':'peixe'} em ${lugares()} lugares. Às vezes sai um peixe raro.`:'As vantagens somam-se, até 3 estruturas iguais. Só contam as que estão na água.');
     for(const k of nSort(L)){const[nv,pr,vl,,ds]=L[k],ab=J.niv>=nv,[l]=linha(mini(k,0,!ab),pei?RACAS[k].n:ITENS[k].n,pei?`Pérolas de ${vl} em adulto`:ds),b=el('button','preco');
       if(!ab){l.classList.add('fechado');b.disabled=true;b.textContent='Nível '+nv}else{b.innerHTML=PER+milhar(pr);b.setAttribute('aria-label',`Comprar ${pei?RACAS[k].n:ITENS[k].n} por ${pr} pérolas`);b.onclick=()=>pei?comprarPeixe(k):comprarItem(k);vivos.push(()=>b.disabled=J.per<pr)}
       l.append(b);cx.append(l)}}
@@ -762,12 +780,12 @@ function abrirAba(){
       for(let v=0;v<3;v++){const h=m>>v&1,f=el('figure',h?'':'fechado');f.append(mini(k,v,!h),el('figcaption','',h?['Normal','Nácar','Ouro'][v]:'Por descobrir'));g.append(f)}l.append(g);cx.append(l)}}
   if(aba==='obj'){objetivos();cx.append(el('p','','Três objetivos novos por dia. O que ficar feito é teu, mesmo que não o recebas no próprio dia.'));
     for(const o of J.obj.l){const l=el('div','obj'),s=el('small'),t=el('div','med','<i></i>'),b=el('button','preco');l.append(el('b','',OBJ[o.k][1](o.n)),t,s,b);b.onclick=()=>receber(o);cx.append(l);
-      vivos.push(()=>{const m=1+ef('obj');t.firstChild.style.width=o.p/o.n*100+'%';s.textContent=`${o.p} de ${o.n}`;b.disabled=!!o.ok||o.p<o.n;b.innerHTML=o.ok?'Recebido':`Receber<br>${PER}${Math.round(o.per*m)}`})}}
-  cx.scrollTop=rol;atualizar();
+      vivos.push(()=>{const m=1+ef('obj');t.firstChild.style.width=o.p/o.n*100+'%';s.textContent=`${o.p} de ${o.n}`;b.disabled=!!o.ok||o.p<o.n;html(b,o.ok?'Recebido':`Receber<br>${PER}${Math.round(o.per*m)}`)})}}
+  cx.scrollTop=rol;atualizar();if(foco>=0)[...cx.querySelectorAll('button')][foco]?.focus({preventScroll:true});
 }
 function atualizar(){
   const j=emJogo();$('topo').hidden=!j;$('hudab').hidden=!j;
-  if(j){$('niv').textContent='Nível '+J.niv;$('barxp').style.width=min(100,J.xp/precisa(J.niv)*100)+'%';$('xpt').textContent=`${J.xp|0} de ${precisa(J.niv)} exp.`;$('hper').textContent=milhar(J.per);$('hudab').innerHTML=`Nível ${J.niv}<span>${PER}${milhar(J.per)}</span>`;
+  if(j){$('niv').textContent='Nível '+J.niv;$('barxp').style.width=min(100,J.xp/precisa(J.niv)*100)+'%';$('xpt').textContent=`${J.xp|0} de ${precisa(J.niv)} exp.`;$('hper').textContent=milhar(J.per);html($('hudab'),`Nível ${J.niv}<span>${PER}${milhar(J.per)}</span>`);
     $('ponto').hidden=!J.obj?.l.some(o=>!o.ok&&o.p>=o.n)}
   if(!$('menu').hidden)for(const f of vivos)f();
 }
@@ -786,21 +804,28 @@ function entrar(m,inicio){
 $('modo').onclick=()=>entrar(emJogo()?'livre':'jogo');
 const paraCodigo=()=>{gravarJogo();return btoa(unescape(encodeURIComponent(JSON.stringify(J))))};
 $('copiar').onclick=async()=>{const t=paraCodigo();$('codigo').value=t;try{await navigator.clipboard.writeText(t);aviso('Código copiado: cola-o num sítio seguro')}catch{$('codigo').focus();$('codigo').select();aviso('Copia o código que está na caixa')}};
-$('usar').onclick=()=>{let j=null;try{j=lerJogo(JSON.parse(decodeURIComponent(escape(atob($('codigo').value.trim())))))}catch{}if(!j)return aviso('Esse código não é válido');J=j;$('codigo').value='';decor=J.decor;entrar('jogo',true);gravarJogo();aviso('Jogo reposto')};
-confirmar($('recomecar'),()=>'Recomeçar o jogo',()=>{J=novoJogo();for(const p of J.peixes)J.livro[p.k]|=1;decor=J.decor;entrar('jogo',true);gravarJogo();$('recomecar').classList.remove('cert');$('recomecar').textContent='Recomeçar o jogo'});
+let tUsar=0;const fimUsar=()=>{clearTimeout(tUsar);tUsar=0;$('usar').textContent='Usar código';$('usar').classList.remove('cert')};$('codigo').oninput=fimUsar;
+$('usar').onclick=()=>{let j=null;try{j=lerJogo(JSON.parse(decodeURIComponent(escape(atob($('codigo').value.trim())))))}catch{}if(!j){fimUsar();return aviso('Esse código não é válido')}
+  if(!tUsar){$('usar').textContent='Certeza?';$('usar').classList.add('cert');aviso(`Vais trocar o jogo atual por um de nível ${j.niv}. Carrega outra vez para confirmar.`,4000);tUsar=setTimeout(fimUsar,5000);return}
+  fimUsar();J=j;$('codigo').value='';decor=J.decor;entrar('jogo',true);gravarJogo();aviso('Jogo reposto')};
+confirmar($('recomecar'),()=>'Recomeçar o jogo',()=>{J=novoJogo();for(const p of J.peixes)J.livro[p.k]|=1;decor=J.decor;entrar('jogo',true);gravarJogo();$('recomecar').classList.remove('cert');html($('recomecar'),'Recomeçar o jogo')});
 setInterval(()=>{if(!emJogo())return;if(J.obj?.dia!==hoje()){objetivos();abrirAba()}atualizar();if(porGuardar)gravarJogo()},1000);
-setInterval(()=>{if(emJogo())gravarJogo()},20000);
+setInterval(()=>{if(emJogo()&&!document.hidden)gravarJogo()},20000);
 // dentro do Castrum: diz-lhe o progresso, para as conquistas
 function marcas(){
   if(!PC?.marcas)return;const l=Object.values(J.livro);
   PC.marcas({per:J.tot,fol:J.fol,niv:J.niv,esp:l.length,raro:l.filter(m=>m&6).length,ouro:l.filter(m=>m&4).length,cad:l.reduce((a,m)=>a+(m&1)+(m>>1&1)+(m>>2&1),0),adu:J.peixes.filter(i=>i.t>=1).length,est:new Set((emJogo()?decor:J.decor).map(i=>i.k)).size});
 }
 setTimeout(marcas,3000);setInterval(marcas,8000);addEventListener('pagehide',marcas);
-addEventListener('pagehide',()=>{if(emJogo())gravarJogo()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&emJogo())gravarJogo()});
+addEventListener('storage',e=>{if(document.hidden&&(e.key===CHAVE||e.key===null))velho=true});
+addEventListener('pagehide',()=>{if(emJogo())gravarJogo()});document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(emJogo())gravarJogo();return}
+  if(!velho)return;velho=false;let j=null;try{j=lerJogo(JSON.parse(localStorage.getItem(CHAVE)))}catch{}
+  if(j){J=j;if(emJogo()){decor=J.decor;const a=aba;entrar('jogo',true);verAba(a)}}});
 
 const relogio=()=>{const d=new Date();$('hora').innerHTML=d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+'<br>'+d.toLocaleDateString('pt-PT')};
 relogio();setInterval(relogio,5000);
-addEventListener('resize',()=>{medir();escolher(sel)});
+let tMedir;addEventListener('resize',()=>{clearTimeout(tMedir);tMedir=setTimeout(()=>{medir();escolher(sel)},120)});
 medir();fazerMenu();menu(W>800);entrar(modo,true);luz();requestAnimationFrame(quadro);
 }
 </script></body></html>
